@@ -2,15 +2,14 @@ const mongoose = require('mongoose');
 const Inventory = mongoose.model('Inventory');
 
 exports.createInventory = (req, res) => {
-    const newInventory = new Inventory({
+    const inventoryRecord = new Inventory({
         prodname: req.body.prodname,
         qty: req.body.qty,
         price: req.body.price,
         status: req.body.status
     });
-    newInventory.save()
-        .then(data =>
-            res.status(200).json(data))
+    inventoryRecord.save()
+        .then(savedInventory => res.status(200).json(savedInventory))
         .catch(err =>
             res.status(500).json({
                 message: "Fail!",
@@ -35,9 +34,9 @@ exports.getInventory = (req, res) => {
         });
 };
 
-exports.inventories = (req, res) => {
+exports.listInventories = (req, res) => {
     Inventory.find().select('-__v')
-        .then(inventories => res.status(200).json(inventories))
+        .then(records => res.status(200).json(records))
         .catch(err => {
             console.log(err);
             res.status(500).json({
@@ -48,17 +47,17 @@ exports.inventories = (req, res) => {
 };
 
 exports.updateInventory = (req, res) => {
-    Inventory.findByIdAndUpdate(req.body.id, {
+    Inventory.findByIdAndUpdate(req.body._id, {
         prodname: req.body.prodname,
         qty: req.body.qty,
         price: req.body.price,
         status: req.body.status
-    }, { new: false })
+    }, { new: true })
         .select('-__v')
         .then(inventory => {
             if (!inventory) {
                 return res.status(404).send({
-                    message: "Error! Inventory not found with id " + req.params.id,
+                    message: "Error! Inventory not found with id " + req.body._id,
                     error: "Not found!"
                 });
             }
@@ -66,7 +65,7 @@ exports.updateInventory = (req, res) => {
         })
         .catch(err => {
             return res.status(500).json({
-                message: "Error! Cannot update inventory with id " + req.params.id,
+                message: "Error! Cannot update inventory with id " + req.body._id,
                 error: err.message
             });
         });
